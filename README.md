@@ -114,6 +114,38 @@ or text candidates for other languages. The reader validates indexed
 content before using a stored range. See the [indexing guide](docs/indexing.md)
 for supported languages, privacy, limitations and performance.
 
+## Optional specialist agents
+
+```sh
+cco agents list
+cco agents enable --project --role code-review
+cco agents status --project
+cco agents audit --project .
+cco agents disable --project --role code-review
+```
+
+Eight review profiles cover architecture, code, security, databases, tests,
+debugging, documentation, and repository research. Activation is explicit.
+Omit `--project` to manage global profiles. Project activation writes only
+`.claude/agents/` definitions and CCO ownership metadata. Scope-specific
+disable preserves global and user-owned profiles. Start a fresh Claude
+session if the profile list is cached.
+
+Use the main session for simple tasks. Delegate once when a focused,
+independent review or context isolation matters. Supply a narrow scope
+and existing evidence, and reuse the same specialist for closely related
+work when useful. The parent can provide a verified index range or filtered
+test output. Profiles inherit the current model, use only Read, Grep and
+Glob, and have no nested delegation tool. Claude's native permission and
+model settings still apply. CCO does not start agents automatically.
+
+Run `cco collect`, then `cco agents stats` or `cco agents audit` to see
+recorded main and subagent token categories, tool use and cross-session
+read overlap. `cco agents doctor` checks ownership and recovery state.
+Plain `cco agents` retains the previous subagent-session report. Reports
+measure available transcripts. They cannot establish quality gains,
+subscription limits or universal token savings.
+
 [Skills](https://code.claude.com/docs/en/skills) ·
 [Memory](https://code.claude.com/docs/en/memory) ·
 [Settings](https://code.claude.com/docs/en/settings) ·

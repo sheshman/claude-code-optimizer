@@ -22,7 +22,9 @@ from cco_filter import cli as filter_cli
 
 from cco_index import cli as index_cli
 
-VERSION = "0.4.0"
+from cco_agents import cli as agents_cli
+
+VERSION = "0.5.0"
 ROOT = Path(__file__).resolve().parent / "cco_assets"
 START = "<!-- cco:start -->"
 END = "<!-- cco:end -->"
@@ -433,6 +435,7 @@ def main():
     analytics_cli.add_commands(sub)
     filter_cli.add_commands(sub)
     index_cli.add_commands(sub)
+    agents_cli.add_commands(sub)
     args = parser.parse_args()
     try:
         if args.command == "version":
@@ -446,6 +449,9 @@ def main():
             if state is None:
                 raise ValueError("Project memory missing. Run cco init.")
             print(state.decode("utf-8"), end="")
+        elif args.command == "agents":
+            import sys
+            raise SystemExit(agents_cli.run(args,sys.modules[__name__]))
         elif args.command in index_cli.COMMANDS:
             raise SystemExit(index_cli.run(args))
         elif args.command in filter_cli.COMMANDS:

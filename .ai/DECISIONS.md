@@ -19,3 +19,5 @@
   journals on affected runtimes and switch older analytics caches on open.
 - Use the audited PDM build backend to retain Python 3.9 source installs
   without relying on the affected setuptools build version.
+- Install only explicitly selected native specialist profiles. Preserve Claude
+  settings and use a review-only input tool list without nested delegation.

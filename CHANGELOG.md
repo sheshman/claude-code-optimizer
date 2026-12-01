@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Add eight opt-in Claude Code specialist profiles with scoped ownership.
+- Report main/subagent token categories and cross-session tool and read activity.
+- Preserve existing agents, Claude settings and the legacy agent session report.
+
 ## 0.4.0
 
 - Add an opt-in per-project SQLite code index, native Python AST and

@@ -77,4 +77,28 @@ CPython standard library subset. On an Apple M4 with 16 GiB RAM, the
 and 0.72 ms for an exact search. The index occupied 41.73 MiB.
 Seven offline task fixtures matched all expected files in both workflows.
 Live Skill and VS Code tests, as well as
-actual API token measurements, are still pending. Phase 5 requires approval.
+actual API token measurements, are still pending. See the Phase 5 live validation below.
+
+## Phase 5, v0.5.0
+
+Added eight opt-in review profiles, scoped ownership and recorded agent
+usage. Profiles inherit the session model and have a read-only tool list
+without nested delegation. CCO installs no automatic routing.
+
+Live Claude CLI authentication returned. Manual init, save, resume in a
+new session, status and an indexed symbol lookup worked on disposable
+fixtures. The initial combined save and nested status invocations were
+retried as directly invoked Skills. VS Code panel inspection timed out.
+
+Direct wrapper execution kept the Bash output unchanged. A controlled
+comparison with captured streams reduced the Bash result from 2,540 to
+74 characters and recorded input plus output from 13,607 to 12,246 tokens.
+Both answered the same test count. A simple review measured 12,125 tokens
+and 3.736 s in the main session versus 16,527 tokens and 8.566 s with one
+reviewer. Both found the same answer. The isolated live runs did not yield
+an attributable subagent transcript for Phase 2 ingestion. Synthetic tests
+verified scoped token attribution and duplicate read reporting. No general
+savings or quality claim is made.
+
+Rechecked the v0.3.0 and v0.4.0 releases, their full tag CI and Phase 3's
+preservation checks. Phase 6 requires approval.

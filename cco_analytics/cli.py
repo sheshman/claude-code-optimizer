@@ -41,7 +41,7 @@ def add_commands(sub):
     selectors(audit)
     audit.add_argument("legacy_project", nargs="?", type=Path, help="Project directory")
     output_option(audit)
-    for command in ("sessions","projects","models","tools","agents"):
+    for command in ("sessions","projects","models","tools"):
         action = sub.add_parser(command, help=f"Report recorded {command}")
         selectors(action)
         action.add_argument("--limit", type=int, default=25)
