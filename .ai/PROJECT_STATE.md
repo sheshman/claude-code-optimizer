@@ -17,6 +17,12 @@
 
 ## Phase 2, v0.2.0
 
+Published [v0.2.0](https://github.com/sheshman/claude-code-optimizer/releases/tag/v0.2.0)
+from commit 6519178022716cc07ab6743151f90e79b097b2da. The
+[release commit CI](https://github.com/sheshman/claude-code-optimizer/actions/runs/46606198851)
+passed all six jobs. Both package types installed in clean environments,
+and the release includes a SHA-256 manifest.
+
 Implemented local JSONL collection, per-request SQLite token accounting,
 context signals, anonymized export, analytics snapshots and offline benchmark
 comparison. Independent accounting matched all four token categories from
