@@ -153,7 +153,7 @@ class AnalyticsTests(unittest.TestCase):
         with store.connect(self.dbpath) as db:
             self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0],1)
             self.assertTrue(store.integrity(db))
-            self.assertEqual(db.execute("SELECT version FROM schema_migrations").fetchone()[0],store.VERSION)
+            self.assertEqual(db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0],store.VERSION)
         store.transfer(self.dbpath,snapshot)
         with self.assertRaises(FileExistsError):
             store.transfer(self.dbpath,snapshot)

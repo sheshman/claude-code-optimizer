@@ -84,6 +84,22 @@ privacy, benchmark methodology, CLI reference and troubleshooting. CCO does
 not estimate remaining subscription quota. Tool sizes and repeated-operation
 signals support review and do not establish measured savings.
 
+## Smart output filtering
+
+```sh
+cco filter enable --archive on
+cco run --text -- pytest -q
+cco filter stats
+cco filter logs
+```
+
+Filtering starts off. The explicit wrapper preserves diagnostic streams
+and child exit status, passing through unknown or failed output. It can
+shorten recognized successful text only when the original is saved in a
+private local archive. Use `--raw` for machine-readable or piped output.
+See the [filtering guide](docs/filtering.md) for supported profiles, reasons,
+privacy, benchmarks and Claude Code usage.
+
 [Skills](https://code.claude.com/docs/en/skills) ·
 [Memory](https://code.claude.com/docs/en/memory) ·
 [Settings](https://code.claude.com/docs/en/settings) ·

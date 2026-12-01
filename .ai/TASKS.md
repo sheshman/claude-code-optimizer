@@ -1,6 +1,6 @@
 # Tasks
 
-- Phase 2 CI and the v0.2.0 publication are complete.
-- Renew Claude sign-in, then run the still-pending Phase 1 live Skill calls
-  and verify the VS Code chat panel.
-- Start output filtering only after Phase 3 approval.
+- Verify Phase 3 CI and publish v0.3.0.
+- Renew Claude sign-in and verify the still-pending Phase 1 live Skills
+  and VS Code chat panel. Live wrapper context measurements are also pending.
+- Start indexing only after Phase 4 approval.

@@ -30,4 +30,19 @@ real transcript requests. The original transcript hashes
 were unchanged. Subagent accounting was verified with synthetic records.
 
 Phase 1 live Skill invocation and VS Code panel verification are still
-pending an authenticated Claude session. Phase 3 requires approval.
+pending an authenticated Claude session.
+
+Phase 2 recheck confirmed its tag matrix passed all six jobs. The v0.2.0
+published wheel SHA-256 is 0b7183c690e995104f6238e658b3b2aec543383f758fc33e1f3fdb5b3ee15144,
+and the source package SHA-256 is d2496dc8c9c4a3dc66c5cf2ae6b681802ce73e758f612b589d0e756fec5894c9.
+The tagged throughput table records 42.087 s initial import, 0.023 s
+incremental and 4.753 s reporting for one million synthetic rows.
+See the [Phase 2 tag CI](https://github.com/sheshman/claude-code-optimizer/actions/runs/46606442280).
+
+## Phase 3, v0.3.0
+
+Implemented a local, opt-in native wrapper, strict success recognizers,
+bounded private archives, metadata in SQLite schema 2 and offline
+comparisons through the existing benchmark engine. Filtering defaults to
+off. Local and platform tests precede publication. No live Claude token
+savings have been measured. Phase 4 requires approval.

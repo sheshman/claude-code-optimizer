@@ -11,3 +11,8 @@ JSONL records into SQLite observations and checkpoints. SQL views consolidate
 request fragments. CLI reporting, context signals and offline benchmark
 comparison use the normalized data. The analytics database lives outside
 the repository by default.
+
+The cco_filter package runs explicit native argv commands and recognizes
+bounded successful reports. It archives original streams before shortening,
+records only measurement metadata in SQLite and uses existing benchmark runs
+for synthetic output comparisons.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add an opt-in native-argv wrapper and strict successful-output recognizers.
+- Add rollback-safe passthrough, private raw archives, retention and quota.
+- Record metadata in analytics schema 2 and run synthetic Phase 2 comparisons.
+
 ## 0.2.0
 
 - Add read-only, incremental transcript collection and versioned SQLite analytics.

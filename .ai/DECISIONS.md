@@ -8,3 +8,6 @@
 - Keep raw transcripts and result text out of SQLite. Use local keyed
   fingerprints for finding repeats and comparing benchmark conditions.
 - Do not infer subscription quota, tool-level tokens or unmeasured savings.
+- Use an explicit native wrapper for exit-code-aware output filtering.
+- Preserve raw output on nonzero exits, unknown formats and archive failure.
+- Require explicit text capture and keep persistent output archives opt-in.

@@ -13,7 +13,8 @@ samples the prefix and boundary. The importer skips malformed lines and
 retries an unterminated final line on the next append. Removed sources are
 reported as missing and their existing observations remain available.
 
-SQLite schema version 1 records migrations in `schema_migrations`. The
+SQLite records migrations in `schema_migrations`. Version 1 introduced the
+analytics tables and version 2 adds local filter metrics. The
 `import_sources` table contains checkpoints and source health, `events`
 contains normalized observations, and `benchmark_runs` stores immutable
 summary snapshots. Views expose deduplicated observations, requests, projects

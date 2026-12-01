@@ -63,7 +63,15 @@ SCHEMA = (
         conditions TEXT NOT NULL, configuration TEXT NOT NULL, metrics TEXT NOT NULL,
         synthetic INTEGER NOT NULL CHECK(synthetic IN (0,1)), UNIQUE(name,mode,session))""",
 )
-MIGRATIONS = {1: SCHEMA}
+OUTPUT_SCHEMA = (
+    """CREATE TABLE filter_runs(
+        id INTEGER PRIMARY KEY, created TEXT NOT NULL, mode TEXT NOT NULL,
+        category TEXT NOT NULL, reason TEXT NOT NULL,
+        original_bytes INTEGER, filtered_bytes INTEGER,
+        original_lines INTEGER, filtered_lines INTEGER,
+        duration_ns INTEGER NOT NULL, exit_code INTEGER NOT NULL, cco_version TEXT NOT NULL)""",
+)
+MIGRATIONS = {1: SCHEMA, 2: OUTPUT_SCHEMA}
 VERSION = max(MIGRATIONS)
 APPLICATION_ID = 1128484673
 
@@ -133,11 +141,11 @@ def migrate(db):
             db.execute(f"PRAGMA user_version={target}")
 
 
-def integrity(db):
+def integrity(db, version=VERSION):
     return (
         [row[0] for row in db.execute("PRAGMA quick_check")] == ["ok"]
         and db.execute("PRAGMA foreign_key_check").fetchone() is None
-        and db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0] == VERSION
+        and db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0] == version
     )
 
 
@@ -152,14 +160,15 @@ def transfer(path, snapshot, restore=False):
         source = sqlite3.connect(uri, uri=True)
         try:
             source.execute("PRAGMA trusted_schema=OFF")
+            version = source.execute("PRAGMA user_version").fetchone()[0]
             if (source.execute("PRAGMA application_id").fetchone()[0] != APPLICATION_ID
-                or source.execute("PRAGMA user_version").fetchone()[0] != VERSION
-                or not integrity(source)):
+                or version not in MIGRATIONS or not integrity(source,version)):
                 raise ValueError("Invalid or incompatible analytics snapshot")
             # An unrecognized destination is rejected before any replacement.
             # A damaged CCO database can be recovered under a new --database path.
             with connect(path) as target:
                 source.backup(target)
+                migrate(target)
         finally:
             source.close()
         return
