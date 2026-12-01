@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Add an opt-in per-project SQLite code index, native Python AST and
+  multilingual declaration and reference candidates.
+- Add current-source validation, scoped symbol navigation and targeted reads.
+- Add analytics schema 3 metadata and offline navigation comparisons.
+
 ## 0.3.0
 
 - Add an opt-in native-argv wrapper and strict successful-output recognizers.

@@ -14,7 +14,8 @@ retries an unterminated final line on the next append. Removed sources are
 reported as missing and their existing observations remain available.
 
 SQLite records migrations in `schema_migrations`. Version 1 introduced the
-analytics tables and version 2 adds local filter metrics. The
+analytics tables, version 2 adds filter metrics and version 3 adds index
+operation metrics. The
 `import_sources` table contains checkpoints and source health, `events`
 contains normalized observations, and `benchmark_runs` stores immutable
 summary snapshots. Views expose deduplicated observations, requests, projects

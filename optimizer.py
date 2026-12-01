@@ -20,7 +20,9 @@ from cco_analytics import cli as analytics_cli, store as analytics_store
 
 from cco_filter import cli as filter_cli
 
-VERSION = "0.3.0"
+from cco_index import cli as index_cli
+
+VERSION = "0.4.0"
 ROOT = Path(__file__).resolve().parent / "cco_assets"
 START = "<!-- cco:start -->"
 END = "<!-- cco:end -->"
@@ -430,6 +432,7 @@ def main():
     sub.add_parser("version")
     analytics_cli.add_commands(sub)
     filter_cli.add_commands(sub)
+    index_cli.add_commands(sub)
     args = parser.parse_args()
     try:
         if args.command == "version":
@@ -443,6 +446,8 @@ def main():
             if state is None:
                 raise ValueError("Project memory missing. Run cco init.")
             print(state.decode("utf-8"), end="")
+        elif args.command in index_cli.COMMANDS:
+            raise SystemExit(index_cli.run(args))
         elif args.command in filter_cli.COMMANDS:
             raise SystemExit(filter_cli.run(args,VERSION,atomic,lock,checked))
         elif args.command in analytics_cli.COMMANDS:
@@ -467,7 +472,7 @@ def main():
                 raise SystemExit(1)
         else:
             report(args.config_dir)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error, SyntaxError) as error:
         parser.exit(1, f"Error: {error}\n")
 
 

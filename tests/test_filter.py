@@ -86,7 +86,7 @@ class RecognizerTests(unittest.TestCase):
                 db.execute("INSERT INTO import_sources(root,path,identity) VALUES ('root','path','identity')")
             store.transfer(destination,snapshot,restore=True)
             with store.connect(destination) as db:
-                self.assertEqual([row[0] for row in db.execute("SELECT version FROM schema_migrations ORDER BY version")],[1,2])
+                self.assertEqual([row[0] for row in db.execute("SELECT version FROM schema_migrations ORDER BY version")],[1,2,3])
                 self.assertTrue(store.integrity(db))
                 self.assertEqual(db.execute("SELECT count(*) FROM import_sources").fetchone()[0],1)
                 self.assertEqual(metrics.stats(db),[])

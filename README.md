@@ -100,6 +100,20 @@ private local archive. Use `--raw` for machine-readable or piped output.
 See the [filtering guide](docs/filtering.md) for supported profiles, reasons,
 privacy, benchmarks and Claude Code usage.
 
+## Intelligent code indexing
+
+```sh
+cco index build
+cco code search UserService --kind class
+cco code references UserService --text --path app
+cco code read --file app/Services/UserService.php --start 1 --end 25
+```
+
+The opt-in index records structural Python metadata and labeled declaration
+or text candidates for other languages. The reader validates indexed
+content before using a stored range. See the [indexing guide](docs/indexing.md)
+for supported languages, privacy, limitations and performance.
+
 [Skills](https://code.claude.com/docs/en/skills) ·
 [Memory](https://code.claude.com/docs/en/memory) ·
 [Settings](https://code.claude.com/docs/en/settings) ·

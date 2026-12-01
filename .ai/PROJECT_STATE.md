@@ -57,4 +57,14 @@ bounded private archives, metadata in SQLite schema 2 and offline
 comparisons through the existing benchmark engine. Filtering defaults to
 off. A real local unittest run preserved exit 0 and archived the complete
 raw diagnostic stream. No live Claude token
-savings have been measured. Phase 4 requires approval.
+savings have been measured. The v0.3.0 tag and assets were reverified, its tag CI passed 6/6, and the
+38 regression tests plus 24 synthetic output preservation checks passed
+again. See the [Phase 3 tag CI](https://github.com/sheshman/claude-code-optimizer/actions/runs/46613175682).
+
+## Phase 4, v0.4.0
+
+Implemented the opt-in code index, structural Python queries, labeled
+multilingual candidates, guarded incremental refresh, targeted reads and
+offline comparisons. Validated through 100,000 synthetic files and a
+CPython standard library subset. Live Skill and VS Code tests, as well as
+actual API token measurements, are still pending. Phase 5 requires approval.
