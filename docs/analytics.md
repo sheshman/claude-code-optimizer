@@ -22,8 +22,9 @@ summary snapshots. Views expose deduplicated observations, requests, projects
 and sessions. A project is identified by its observed working path and has a
 per-database pseudonymous ID in project reports. Request and observation
 indexes support deduplication and scoped reports. Foreign keys and immediate
-write transactions keep checkpoints and observations in sync. SQLite WAL
-allows existing readers to use a consistent committed snapshot during import.
+write transactions keep checkpoints and observations in sync. SQLite WAL is used only on builds with the WAL-reset fix. Older builds
+use rollback journals with serialized writes and reader-aware commits.
+See [SQLite WAL compatibility](https://sqlite.org/wal.html#the_wal_reset_bug).
 
 ## Data sources
 

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from cco_analytics.store import transaction
+from cco_analytics.store import configure_journal, transaction
 from . import parsers, sources
 
 APP_ID = 1128483140
@@ -62,9 +62,13 @@ def connect(path,root,create=False):
     db.create_function("casefold",1,str.casefold,deterministic=True)
     try:
         db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA trusted_schema=OFF")
         db.execute("PRAGMA secure_delete=ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version!=VERSION or db.execute("PRAGMA application_id").fetchone()[0]!=APP_ID:
+        recognized = db.execute("PRAGMA application_id").fetchone()[0] == APP_ID
+        if recognized:
+            configure_journal(db)
+        if version!=VERSION or not recognized:
             with transaction(db):
                 version = db.execute("PRAGMA user_version").fetchone()[0]
                 app = db.execute("PRAGMA application_id").fetchone()[0]
@@ -82,8 +86,8 @@ def connect(path,root,create=False):
                         db.execute(f"PRAGMA application_id={APP_ID}")
         if checkpoint(db,"root")!=str(root):
             raise ValueError("This index belongs to a different project")
-        if db.execute("PRAGMA journal_mode").fetchone()[0]!="wal":
-            db.execute("PRAGMA journal_mode=WAL")
+        if not recognized:
+            configure_journal(db)
         yield db
     finally:
         db.close()

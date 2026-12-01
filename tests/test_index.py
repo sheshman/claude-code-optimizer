@@ -177,10 +177,30 @@ class IndexTests(unittest.TestCase):
                 reader.execute("BEGIN")
                 self.assertEqual(store.summary(reader)["files"],1)
                 (self.root/"new.py").write_text("def new(): pass\n",encoding="utf-8")
-                store.update(writer,self.root)
-                self.assertEqual(store.summary(reader)["files"],1)
-                self.assertEqual(store.summary(writer)["files"],2)
+                if writer.execute("PRAGMA journal_mode").fetchone()[0]=="wal":
+                    store.update(writer,self.root)
+                    self.assertEqual(store.summary(reader)["files"],1)
+                    self.assertEqual(store.summary(writer)["files"],2)
+                else:
+                    writer.execute("BEGIN IMMEDIATE")
+                    self.assertEqual(store.summary(reader)["files"],1)
+                    writer.rollback()
+            store.update(writer,self.root)
+            self.assertEqual(store.summary(writer)["files"],2)
             self.assertTrue(store.integrity(writer))
+
+    def test_older_sqlite_switches_existing_cache_from_wal(self):
+        import sqlite3
+        from unittest.mock import patch
+
+        with store.connect(self.db,self.root,True) as db:
+            store.update(db,self.root)
+            db.execute("PRAGMA journal_mode=WAL")
+        with patch.object(sqlite3,"sqlite_version_info",(3,51,0)):
+            with store.connect(self.db,self.root) as db:
+                self.assertEqual(db.execute("PRAGMA journal_mode").fetchone()[0],"delete")
+                self.assertEqual(store.summary(db)["files"],1)
+                self.assertTrue(store.integrity(db))
 
     def test_phase_two_benchmark_database_receives_metadata(self):
         result = self.cli("index","benchmark","--record","fixture")

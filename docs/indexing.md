@@ -14,11 +14,14 @@ list. A candidate declaration with no validated end line requires
 `--signature-only`, `--full`, or an explicit current range.
 
 The per-project SQLite cache defaults to `<Claude config>/.cco/code-index/`.
-It has an independent application ID, migration history, WAL, foreign
+It has an independent application ID, migration history, foreign
 keys, project checkpoints, unique file paths and indexes over common
 symbol and reference keys. Writers update files, child rows and
 checkpoints transactionally. Readers get a consistent database snapshot
-and validate source bytes separately. `index clean` compacts the cache,
+and validate source bytes separately. Patched SQLite builds use WAL.
+Affected builds use rollback journaling and writer commits wait for
+readers. See [SQLite's WAL-reset note](https://sqlite.org/wal.html#the_wal_reset_bug).
+`index clean` compacts the cache,
 `index remove` removes the selected project's indexed rows, and
 `index doctor` runs integrity checks. If corruption prevents opening an
 index, use an unused `--index-db` path and rebuild. The analytics database
@@ -151,7 +154,8 @@ Claude Grep or optimized ripgrep. `--record` stores paired synthetic
 summary rows for the existing benchmark engine. No live model runs occur.
 
 Reproduce the scale test with `python tests/measure_index.py`. The
-original macOS arm64 run used Python 3.9 and synthetic Python modules.
+macOS 26.5.2 arm64 run used Python 3.9, SQLite 3.51.0 rollback journals
+and synthetic Python modules.
 Single and multi updates enumerate metadata and reparse only one and ten
 changed files. Query checks include hashing returned candidate files.
 Timings are local wall-clock values. RSS is peak process memory and
@@ -159,10 +163,10 @@ database size excludes the WAL after checkpoint.
 
 | Files | Build s | One change s | Ten changes s | Exact search ms | References ms | DB MiB | Peak RSS MiB | Build CPU s |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.095 | 0.016 | 0.015 | 0.59 | 6.40 | 0.11 | 17.0 | 0.048 |
-| 1,000 | 0.394 | 0.069 | 0.071 | 0.68 | 5.28 | 0.48 | 18.8 | 0.361 |
-| 10,000 | 2.828 | 0.590 | 0.589 | 0.42 | 6.52 | 4.09 | 30.3 | 2.764 |
-| 100,000 | 35.187 | 6.037 | 5.976 | 0.80 | 36.32 | 41.73 | 107.7 | 31.667 |
+| 100 | 0.038 | 0.010 | 0.013 | 0.58 | 4.69 | 0.11 | 16.0 | 0.036 |
+| 1,000 | 0.334 | 0.073 | 0.081 | 0.65 | 5.99 | 0.48 | 17.8 | 0.315 |
+| 10,000 | 3.108 | 0.600 | 0.601 | 0.43 | 6.42 | 4.09 | 28.5 | 2.983 |
+| 100,000 | 38.650 | 7.558 | 7.603 | 0.72 | 45.42 | 41.73 | 109.3 | 33.867 |
 
 A separate local CPython standard library subset test verified the
 `JSONDecoder.decode` definition in `json/decoder.py`. No API token

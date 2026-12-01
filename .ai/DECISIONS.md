@@ -15,3 +15,7 @@
   elsewhere. Prefer existing Claude LSP for semantic resolution.
 - Keep indexes opt-in, private and disposable, with source hashes checked
   before using locations. Use the existing manual review Skill for discovery.
+- Use WAL only on SQLite versions with the reset-race fix. Retain rollback
+  journals on affected runtimes and switch older analytics caches on open.
+- Use the audited PDM build backend to retain Python 3.9 source installs
+  without relying on the affected setuptools build version.

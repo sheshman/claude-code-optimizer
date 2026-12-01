@@ -6,6 +6,8 @@
   multilingual declaration and reference candidates.
 - Add current-source validation, scoped symbol navigation and targeted reads.
 - Add analytics schema 3 metadata and offline navigation comparisons.
+- Use rollback journals on SQLite builds affected by the WAL-reset bug.
+- Use an audited build backend that supports Python 3.9.
 
 ## 0.3.0
 

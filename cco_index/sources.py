@@ -122,8 +122,11 @@ def git(root,*args):
     executable = shutil.which("git")
     if not executable:
         return None
+    native = Path(executable).resolve()
+    if root == native or root in native.parents:
+        raise ValueError("Refusing a Git executable located inside the indexed project")
     env = {k:v for k,v in os.environ.items() if not k.startswith("GIT_")}
-    result = subprocess.run([executable,"-c","core.fsmonitor=false","-c","core.untrackedCache=false",
+    result = subprocess.run([native,"-c","core.fsmonitor=false","-c","core.untrackedCache=false",
                              "-C",str(root),*args],stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL,env=env)
     return result.stdout if result.returncode==0 else None

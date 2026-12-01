@@ -94,6 +94,19 @@ def private_file(path):
         pass
 
 
+def configure_journal(db):
+    # Older bundled SQLite releases can corrupt a WAL under a concurrent
+    # checkpoint/reset race. Rollback journaling preserves safe concurrency.
+    version = sqlite3.sqlite_version_info
+    patched = (version >= (3,51,3) or
+               version[:2] == (3,50) and version >= (3,50,7) or
+               version[:2] == (3,44) and version >= (3,44,6))
+    mode = "wal" if patched else "delete"
+    if db.execute("PRAGMA journal_mode").fetchone()[0] != mode:
+        if db.execute(f"PRAGMA journal_mode={mode}").fetchone()[0] != mode:
+            raise ValueError("Could not configure a safe SQLite journal mode")
+
+
 @contextmanager
 def connect(path):
     if sqlite3.sqlite_version_info < (3, 25, 0):
@@ -104,9 +117,12 @@ def connect(path):
     try:
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA trusted_schema=OFF")
+        recognized = db.execute("PRAGMA application_id").fetchone()[0] == APPLICATION_ID
+        if recognized:
+            configure_journal(db)
         migrate(db)
-        if db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
-            db.execute("PRAGMA journal_mode=WAL")
+        if not recognized:
+            configure_journal(db)
         yield db
     finally:
         db.close()
@@ -172,6 +188,7 @@ def transfer(path, snapshot, restore=False):
             # A damaged CCO database can be recovered under a new --database path.
             with connect(path) as target:
                 source.backup(target)
+                configure_journal(target)
                 migrate(target)
         finally:
             source.close()

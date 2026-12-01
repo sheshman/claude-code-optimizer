@@ -1,3 +1,0 @@
-include README.md LICENSE CHANGELOG.md ROADMAP.md
-recursive-include docs *.md
-include tests/measure_analytics.py tests/measure_filter.py tests/measure_index.py
