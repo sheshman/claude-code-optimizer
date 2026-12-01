@@ -66,6 +66,16 @@ class QualityTests(unittest.TestCase):
                 self.assertIsNone(engine.find_tool("git", root))
                 lookup.assert_not_called()
 
+    def test_windows_native_lookup_passes_an_explicit_exe_suffix(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp).resolve()
+            git = str(directory / "system" / "git.exe")
+            with patch.object(engine.sys, "platform", "win32"), \
+                 patch.object(engine.os, "get_exec_path", return_value=[str(directory / "system")]), \
+                 patch.object(engine.shutil, "which", return_value=git) as lookup:
+                self.assertEqual(engine.find_tool("git", directory / "repo"), git)
+                lookup.assert_called_once_with(git)
+
     def test_discovery_is_static(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

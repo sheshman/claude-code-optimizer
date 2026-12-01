@@ -65,12 +65,16 @@ def find_tool(name, root):
         return shutil.which(name)
     # Search explicit absolute PATH entries. Older Windows shutil.which
     # otherwise searches the launch directory before the supplied PATH.
+    windows = sys.platform == "win32"
+    # Python 3.9 does not expand PATHEXT when a directory is supplied.
+    names = tuple(name + suffix for suffix in (".exe", ".com", ".cmd", ".bat")) if windows else (name,)
     for entry in os.get_exec_path():
-        folder = Path(entry.strip('"') if os.name == "nt" else entry)
+        folder = Path(entry.strip('"') if windows else entry)
         if folder.is_absolute() and not folder.resolve().is_relative_to(root):
-            executable = shutil.which(str(folder / name))
-            if executable:
-                return executable
+            for filename in names:
+                executable = shutil.which(str(folder / filename))
+                if executable:
+                    return executable
     return None
 
 
