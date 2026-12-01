@@ -130,10 +130,32 @@ def update(args, home, checked, atomic, lock):
 
 def safe_attachment():
     try:
-        return not any(item.isatty() for item in (sys.stdin,sys.stdout,sys.stderr)) and not any(
-            stat.S_ISREG(os.fstat(item.fileno()).st_mode) for item in (sys.stdout,sys.stderr)
+        streams = (sys.stdin,sys.stdout,sys.stderr)
+        if os.name=="nt":
+            # MSVCRT's isatty also reports NUL and other character devices as
+            # terminals. Query Win32 to identify console handles specifically.
+            import ctypes
+            from ctypes import wintypes
+            import msvcrt
+
+            kernel = ctypes.WinDLL("kernel32",use_last_error=True)
+            console = kernel.GetConsoleMode
+            console.argtypes = (wintypes.HANDLE,ctypes.POINTER(wintypes.DWORD))
+            console.restype = wintypes.BOOL
+            file_type = kernel.GetFileType
+            file_type.argtypes = (wintypes.HANDLE,)
+            file_type.restype = wintypes.DWORD
+            handles = [msvcrt.get_osfhandle(item.fileno()) for item in streams]
+            mode = wintypes.DWORD()
+            if any(console(handle,ctypes.byref(mode)) for handle in handles):
+                return False
+            # FILE_TYPE_DISK is a regular file redirection. An unknown type
+            # also bypasses capture because we cannot establish its semantics.
+            return all(file_type(handle) in (2,3) for handle in handles[1:])
+        return not any(item.isatty() for item in streams) and not any(
+            stat.S_ISREG(os.fstat(item.fileno()).st_mode) for item in streams[1:]
         )
-    except (OSError,AttributeError):
+    except (OSError,AttributeError,ValueError):
         return False
 
 

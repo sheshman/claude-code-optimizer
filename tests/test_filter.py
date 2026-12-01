@@ -138,7 +138,9 @@ class WrapperTests(unittest.TestCase):
     def test_single_execution_archive_and_local_analytics(self):
         self.enable()
         result = self.run_fixture()
-        self.assertEqual(result.stdout,engine.filter_bytes(SUCCESS,"pytest","balanced").output)
+        expected = engine.filter_bytes(SUCCESS,"pytest","balanced").output
+        if result.stdout!=expected:
+            self.fail(f"Expected filtered output, got {self.cli('filter','stats','--json').stdout!r}")
         self.assertEqual(result.stderr,b"")
         self.assertEqual((self.project/"executions").read_bytes(),b"1")
         raw = self.cli("run","--",sys.executable,"-m","pytest")
