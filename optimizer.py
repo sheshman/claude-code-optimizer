@@ -11,9 +11,14 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import sqlite3
+import contextlib
+import io
 import tempfile
 
-VERSION = "0.1.1"
+from cco_analytics import cli as analytics_cli, store as analytics_store
+
+VERSION = "0.2.0"
 ROOT = Path(__file__).resolve().parent / "cco_assets"
 START = "<!-- cco:start -->"
 END = "<!-- cco:end -->"
@@ -406,6 +411,7 @@ def main():
     parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("--config-dir", type=Path, default=Path(
         os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"))
+    parser.add_argument("--database", type=Path, help="Override the private analytics database path")
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("install", "uninstall", "update", "backup", "restore", "init"):
         action = sub.add_parser(command)
@@ -414,11 +420,13 @@ def main():
             action.add_argument("backup", type=Path)
         if command == "init":
             action.add_argument("project", nargs="?", type=Path, default=Path.cwd())
-    for command in ("resume", "audit"):
-        action = sub.add_parser(command)
-        action.add_argument("project", nargs="?", type=Path, default=Path.cwd())
-    for command in ("doctor", "status", "version", "stats"):
-        sub.add_parser(command)
+    resume = sub.add_parser("resume")
+    resume.add_argument("project", nargs="?", type=Path, default=Path.cwd())
+    doctor = sub.add_parser("doctor")
+    doctor.add_argument("--json", action="store_true")
+    sub.add_parser("status")
+    sub.add_parser("version")
+    analytics_cli.add_commands(sub)
     args = parser.parse_args()
     try:
         if args.command == "version":
@@ -432,20 +440,29 @@ def main():
             if state is None:
                 raise ValueError("Project memory missing. Run cco init.")
             print(state.decode("utf-8"), end="")
-        elif args.command == "audit":
-            for name in ("CLAUDE.md", ".ai/PROJECT_STATE.md"):
-                data = read(checked(args.project.resolve(), name))
-                print(f"{name}: {len(data)} bytes" if data is not None else f"{name}: missing")
-            print("File sizes are inventory only. No token measurements are available.")
-        elif args.command == "stats":
-            print("Token statistics are scheduled for v0.2.0. No usage data collected.")
-        else:
-            healthy = report(args.config_dir)
-            if args.command == "doctor":
+        elif args.command in analytics_cli.COMMANDS:
+            raise SystemExit(analytics_cli.run(args))
+        elif args.command == "doctor":
+            path = args.database or analytics_store.database_path(args.config_dir)
+            details = io.StringIO()
+            with contextlib.redirect_stdout(details):
+                healthy = report(args.config_dir)
+            analytics_health = "not initialized"
+            if path.exists() or path.is_symlink():
+                with analytics_store.connect(path) as database:
+                    analytics_health = "OK" if analytics_store.integrity(database) else "failed"
+            if args.json:
+                analytics_cli.print_output({"installation_healthy":healthy,
+                    "analytics":analytics_health,"claude_cli_available":bool(shutil.which("claude"))}, True)
+            else:
+                print(details.getvalue(),end="")
                 print("Claude CLI:", shutil.which("claude") or "not on PATH")
-                if not healthy:
-                    parser.exit(1, "CCO installation needs attention.\n")
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+                print("Analytics:",analytics_health)
+            if not healthy or analytics_health == "failed":
+                raise SystemExit(1)
+        else:
+            report(args.config_dir)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error) as error:
         parser.exit(1, f"Error: {error}\n")
 
 

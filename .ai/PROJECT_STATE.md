@@ -13,4 +13,15 @@
   Release uses v0.1.1 with pinned runner images.
 - Claude Code 2.1.327 discovered all eight Skills. The live invocation retry
   reached an expired Claude sign-in. The VS Code chat panel remains unverified.
-- No token savings have been measured. Phase 2 needs approval.
+- v0.1.1 did not measure token savings.
+
+## Phase 2, v0.2.0
+
+Implemented local JSONL collection, per-request SQLite token accounting,
+context signals, anonymized export, analytics snapshots and offline benchmark
+comparison. Independent accounting matched all four token categories from
+526 requests across six real transcripts. The original transcript hashes
+were unchanged. Subagent accounting was verified with synthetic records.
+
+Phase 1 live Skill invocation and VS Code panel verification are still
+pending an authenticated Claude session. Phase 3 requires approval.

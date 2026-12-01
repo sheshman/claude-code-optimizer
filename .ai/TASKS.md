@@ -1,7 +1,6 @@
 # Tasks
 
-- Phase 1 publication is complete. The Release includes the wheel, sdist
-  and SHA-256 manifest, verified after downloading them from GitHub.
-- Renew the Claude sign-in before checking live Skill execution and the
-  VS Code chat panel.
-- Start local token analytics only after phase 2 approval.
+- Verify Phase 2 CI and publish the v0.2.0 distribution and checksum manifest.
+- Renew Claude sign-in, then run the still-pending Phase 1 live Skill calls
+  and verify the VS Code chat panel.
+- Start output filtering only after Phase 3 approval.

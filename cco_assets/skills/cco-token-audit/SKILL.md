@@ -1,7 +1,11 @@
 ---
 name: cco-token-audit
-description: Audit context efficiency
+description: Review local context and token measurements
 disable-model-invocation: true
 ---
 
-Identify oversized instructions, redundant reads, verbose outputs and unnecessary agent usage using available evidence. Ask user to consult /context and /usage if actual metrics are unavailable. Do not invent usage figures or alter settings.
+Run `cco audit --project . --json` for the current project. Summarize the
+observed counters, coverage and the strongest review candidates. If no
+records are available, explain that the user can run `cco collect` locally.
+Keep cache reads and writes separate from uncached input and output. Treat
+repeat operations as candidates and never infer subscription quota or savings.

@@ -13,3 +13,8 @@ dist/
 .claude/settings.local.json
 .ai/.cco-*
 *.cco-backup-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.jsonl
+benchmark-results/

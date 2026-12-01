@@ -55,7 +55,7 @@ needs the `cco` executable on the Claude Code terminal's PATH.
 | `cco backup` | Create a local snapshot under the configuration directory's `.cco/backups/`. |
 | `cco restore BACKUP` | Restore CCO assets from a trusted snapshot. Saved settings are merged only where keys are absent. Existing values and arrays take precedence. |
 | `cco uninstall` | Remove managed instructions and unchanged, CCO-owned Skills. Project memory and local backups are retained. |
-| `cco audit [project]`, `cco stats` | Show context file sizes and whether token analytics are available. |
+| `cco collect`, `cco stats`, `cco audit [project]` | Import local usage, inspect token categories and review context signals. |
 
 Install, update, uninstall, init, backup and restore accept `--dry-run`.
 Mutating operations serialize CCO writers and record rollback data before
@@ -63,12 +63,26 @@ writing. The next mutating command recovers an interrupted transaction unless
 a file was independently edited. Backups can include settings and sensitive
 material. Keep them private and use snapshots from trusted sources.
 
-## Measurement and privacy
+## Local analytics
 
-CCO itself sends no data and collects no telemetry. File size is an
-inventory metric. Token, cache and subagent usage and benchmark comparisons
-are unavailable in v0.1.x. Claude's subscription quota is a service-side
-measure and cannot be inferred from local file sizes or local token totals.
+```sh
+cco collect
+cco stats --week --model
+cco audit --project .
+cco export --format csv --group-by session --anonymize
+```
+
+Run `cco update` after upgrading an existing installation to refresh its
+manual `/cco-token-audit` Skill. Analytics reads Claude Code's local JSONL
+transcripts and stores metadata in a private SQLite database. CLI commands
+make no network calls. The four token categories are reported separately,
+with sample counts that expose missing data. The optional benchmark engine
+compares existing or synthetic runs without invoking Claude.
+
+See the [analytics guide](docs/analytics.md) for data sources, accounting,
+privacy, benchmark methodology, CLI reference and troubleshooting. CCO does
+not estimate remaining subscription quota. Tool sizes and repeated-operation
+signals support review and do not establish measured savings.
 
 [Skills](https://code.claude.com/docs/en/skills) ·
 [Memory](https://code.claude.com/docs/en/memory) ·

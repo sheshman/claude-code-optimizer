@@ -7,3 +7,7 @@ diagnose the issue. Redact credentials, project memory and local backups.
 
 Install from trusted sources and restore only snapshots you trust. CCO
 backs up Claude settings locally, and those settings can contain secrets.
+
+Analytics snapshots can also contain sensitive path and session metadata.
+Store them privately. Review reports before sharing and prefer anonymized
+exports. See the [analytics privacy model](docs/analytics.md#privacy-model).

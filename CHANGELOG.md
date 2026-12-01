@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Add read-only, incremental transcript collection and versioned SQLite analytics.
+- Report token categories, observation coverage, tools, agents and context signals.
+- Add anonymized exports, validated snapshots and offline benchmark comparisons.
+- Connect the manual token audit Skill to the analytics CLI.
+
 ## 0.1.1
 
 - Pin CI runner families that provide Python 3.9 and let all matrix jobs
