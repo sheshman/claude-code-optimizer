@@ -37,12 +37,24 @@ published wheel SHA-256 is 0b7183c690e995104f6238e658b3b2aec543383f758fc33e1f3fd
 and the source package SHA-256 is d2496dc8c9c4a3dc66c5cf2ae6b681802ce73e758f612b589d0e756fec5894c9.
 The tagged throughput table records 42.087 s initial import, 0.023 s
 incremental and 4.753 s reporting for one million synthetic rows.
+The checksum manifest SHA-256 is
+77fc5d252397be8763c2f29b324278f8cfa67b74a6ce7e9e611338ce9e3c368b.
+A fresh run of the tagged benchmark passed all four sizes. At one
+million rows it measured 38.429 s for the initial import, 0.019 s
+for incremental import and 4.475 s to aggregate.
 See the [Phase 2 tag CI](https://github.com/sheshman/claude-code-optimizer/actions/runs/46606442280).
 
 ## Phase 3, v0.3.0
 
+Published [v0.3.0](https://github.com/sheshman/claude-code-optimizer/releases/tag/v0.3.0)
+from fc20cca74deb2fe436a092b825eddb6b89a1be2f. The
+[release commit matrix](https://github.com/sheshman/claude-code-optimizer/actions/runs/46612829956)
+passed all six jobs after fixing Windows console detection. All 38 local
+tests and 24 synthetic preservation comparisons passed.
+
 Implemented a local, opt-in native wrapper, strict success recognizers,
 bounded private archives, metadata in SQLite schema 2 and offline
 comparisons through the existing benchmark engine. Filtering defaults to
-off. Local and platform tests precede publication. No live Claude token
+off. A real local unittest run preserved exit 0 and archived the complete
+raw diagnostic stream. No live Claude token
 savings have been measured. Phase 4 requires approval.
