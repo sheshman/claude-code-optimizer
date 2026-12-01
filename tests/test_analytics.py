@@ -1,5 +1,6 @@
 """Offline accounting, checkpoint, privacy and CLI regression tests."""
 
+from contextlib import closing
 import csv
 import hashlib
 import io
@@ -159,7 +160,7 @@ class AnalyticsTests(unittest.TestCase):
         store.transfer(restored,snapshot,restore=True)
         with store.connect(restored) as db:
             self.assertEqual(next(reporting.usage(db))["output_tokens"],3)
-        with sqlite3.connect(restored) as db:
+        with closing(sqlite3.connect(restored)) as db:
             db.execute("PRAGMA user_version=999")
         with self.assertRaisesRegex(ValueError,"Unsupported"):
             with store.connect(restored):
