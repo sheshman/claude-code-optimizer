@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+.cco/
+.claude/settings.local.json
+.ai/.cco-*
+*.cco-backup-*

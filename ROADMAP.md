@@ -1,0 +1,14 @@
+# Roadmap
+
+| Version | Scope |
+| --- | --- |
+| 0.1.0 | Core CLI, install lifecycle and persistent project memory |
+| 0.2.0 | Local token analytics by session, project and model, with SQLite |
+| 0.3.0 | Output filtering with full logs and preserved exit codes |
+| 0.4.0 | Incremental symbol indexing and reference search |
+| 0.5.0 | Expert agents and usage analysis |
+| 0.6.0 | Opt-in, user-controlled model routing |
+| 0.7.0 | Quality, regression and benchmark infrastructure |
+| 0.8.0 | Local analytics dashboard |
+| 0.9.0 | Cross-platform and Claude Code integration validation |
+| 1.0.0 | Stable release, migration, security review and measured benchmarks |

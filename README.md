@@ -1,0 +1,79 @@
+# Claude Code Optimizer
+
+**Quality First, Token Efficiency Second.**
+
+CCO is a local, dependency-free Python tool that adds concise Claude Code
+instructions, manually invoked Skills and persistent project memory.
+
+## Install
+
+Requires Python 3.9 or newer. From a source checkout:
+
+```sh
+python -m pip install .
+cco install
+cco doctor
+cco init
+```
+
+Use `py -m pip install .` on Windows if your Python command is `py`.
+The standalone source entry point is `python optimizer.py`.
+
+CCO uses `~/.claude` by default. Set `CLAUDE_CONFIG_DIR` or put
+`--config-dir PATH` before the subcommand to select another directory.
+The installer records file ownership and checks Skill integrity. Existing
+custom Skills with the same names cause a collision. Matching pre-existing
+Skills are kept as external files. User instructions outside the CCO block
+are preserved. The CLI and VS Code extension use the documented Claude Code
+configuration locations.
+
+## Project workflow
+
+Run `cco init [project]` once. The project gets a managed `CLAUDE.md` block
+and files for current state, architecture, decisions and tasks under `.ai/`.
+`cco resume [project]` prints the current state. Commit memory files only
+after reviewing them for private information. Keep them short and record
+only verified results.
+
+Type these Skills in Claude Code:
+
+- `/cco-project-init`, `/cco-project-resume`, `/cco-project-save`
+- `/cco-project-plan`, `/cco-project-review`, `/cco-phase-close`
+- `/cco-project-status`, `/cco-token-audit`
+
+The Skills use Claude's current permissions and model. `/cco-project-init`
+needs the `cco` executable on the Claude Code terminal's PATH.
+
+## Manage an installation
+
+| Command | Behavior |
+| --- | --- |
+| `cco version`, `cco status`, `cco doctor` | Show version and inspect configuration, managed content and file hashes. Doctor checks whether Claude CLI is on PATH. |
+| `cco update` | Apply the assets bundled with the current package. Upgrade the package separately before running update. |
+| `cco backup` | Create a local snapshot under the configuration directory's `.cco/backups/`. |
+| `cco restore BACKUP` | Restore CCO assets from a trusted snapshot. Saved settings are merged only where keys are absent. Existing values and arrays take precedence. |
+| `cco uninstall` | Remove managed instructions and unchanged, CCO-owned Skills. Project memory and local backups are retained. |
+| `cco audit [project]`, `cco stats` | Show context file sizes and whether token analytics are available. |
+
+Install, update, uninstall, init, backup and restore accept `--dry-run`.
+Mutating operations serialize CCO writers and record rollback data before
+writing. The next mutating command recovers an interrupted transaction unless
+a file was independently edited. Backups can include settings and sensitive
+material. Keep them private and use snapshots from trusted sources.
+
+## Measurement and privacy
+
+CCO itself sends no data and collects no telemetry. File size is an
+inventory metric. Token, cache and subagent usage and benchmark comparisons
+are unavailable in v0.1.0. Claude's subscription quota is a service-side
+measure and cannot be inferred from local file sizes or local token totals.
+
+[Skills](https://code.claude.com/docs/en/skills) ·
+[Memory](https://code.claude.com/docs/en/memory) ·
+[Settings](https://code.claude.com/docs/en/settings) ·
+[Hooks](https://code.claude.com/docs/en/hooks) ·
+[Subagents](https://code.claude.com/docs/en/sub-agents) ·
+[Model selection](https://code.claude.com/docs/en/model-config) ·
+[VS Code](https://code.claude.com/docs/en/vs-code)
+
+See [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
