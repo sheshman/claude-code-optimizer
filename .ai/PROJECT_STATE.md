@@ -123,3 +123,10 @@ no model override. It recorded 3,184 tokens across input and output
 categories. This was a smoke check, not a savings benchmark. VS Code
 panel verification and separate live subagent transcript attribution
 remain open. Phase 7 requires approval.
+
+Published [v0.6.0](https://github.com/sheshman/claude-code-optimizer/releases/tag/v0.6.0)
+at commit `e72c841767c949077a21f8c77d91df6b9a26013f`. The
+[release CI run](https://github.com/sheshman/claude-code-optimizer/actions/runs/46629999462)
+passed all six jobs on Windows, macOS and Linux with Python 3.9 and 3.13.
+Gitleaks and the build dependency audit reported no findings. The downloaded
+wheel and source archive matched the published SHA-256 manifest.
