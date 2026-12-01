@@ -84,6 +84,25 @@ def signature(info):
     return (info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_ino)
 
 
+def windows_handle_path(handle):
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    function = ctypes.WinDLL("kernel32",use_last_error=True).GetFinalPathNameByHandleW
+    function.argtypes = (wintypes.HANDLE,wintypes.LPWSTR,wintypes.DWORD,wintypes.DWORD)
+    function.restype = wintypes.DWORD
+    buffer = ctypes.create_unicode_buffer(32768)
+    count = function(msvcrt.get_osfhandle(handle.fileno()),buffer,len(buffer),0)
+    if count==0 or count>=len(buffer):
+        raise OSError("Could not verify the opened Windows path")
+    value = buffer.value
+    extended = "\\\\?\\"
+    if value.startswith(extended+"UNC\\"):
+        return "\\\\"+value[len(extended)+4:]
+    return value[len(extended):] if value.startswith(extended) else value
+
+
 def read(root,name,bounded=True):
     path,previous = inspect(root,name)
     if bounded and previous.st_size>LIMIT:
@@ -102,15 +121,22 @@ def read(root,name,bounded=True):
         else:
             handle = stack.enter_context(path.open("rb"))
         observed = os.fstat(handle.fileno())
-        if not stat.S_ISREG(observed.st_mode) or signature(observed)!=signature(previous):
-            raise ValueError("Source changed during open")
+        if not stat.S_ISREG(observed.st_mode):
+            raise ValueError("Source is no longer a regular file")
         if os.name=="nt":
-            _,current = inspect(root,name)
-            if signature(current)!=signature(observed):
-                raise ValueError("Source changed during open")
+            if os.path.normcase(windows_handle_path(handle))!=os.path.normcase(str(path)):
+                raise ValueError("Opened source is outside its verified Windows path")
+        elif signature(observed)!=signature(previous):
+            raise ValueError("Source changed during open")
         raw = handle.read(LIMIT+1 if bounded else -1)
         if signature(os.fstat(handle.fileno()))!=signature(observed):
             raise ValueError("Source changed during read")
+        if os.name=="nt":
+            _,current = inspect(root,name)
+            # Windows path stat and CRT descriptor stat can use different IDs.
+            if signature(current)!=signature(previous) or current.st_size!=observed.st_size:
+                raise ValueError("Source changed during read")
+            observed = current
     if bounded and len(raw)>LIMIT:
         raise ValueError("Source exceeds the indexing size limit")
     if BINARY_CONTROL.search(raw) or PRIVATE_MARKERS.search(raw):
