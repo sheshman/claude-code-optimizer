@@ -82,7 +82,17 @@ ROUTING_SCHEMA = (
         decision TEXT NOT NULL,elapsed_ns INTEGER NOT NULL)""",
     "CREATE INDEX routing_events_parent ON events(parent)",
 )
-MIGRATIONS = {1: SCHEMA, 2: OUTPUT_SCHEMA, 3: INDEX_METRICS_SCHEMA, 4: ROUTING_SCHEMA}
+QUALITY_SCHEMA = (
+    """CREATE TABLE quality_runs(
+        id INTEGER PRIMARY KEY, project TEXT NOT NULL, kind TEXT NOT NULL,
+        status TEXT NOT NULL, profile TEXT NOT NULL, results TEXT NOT NULL)""",
+    "CREATE INDEX quality_runs_project ON quality_runs(project,id)",
+    """CREATE TABLE quality_comparisons(
+        baseline INTEGER NOT NULL REFERENCES benchmark_runs(id) ON DELETE CASCADE,
+        optimized INTEGER NOT NULL REFERENCES benchmark_runs(id) ON DELETE CASCADE,
+        outcome TEXT NOT NULL, PRIMARY KEY(baseline, optimized))""",
+)
+MIGRATIONS = {1: SCHEMA, 2: OUTPUT_SCHEMA, 3: INDEX_METRICS_SCHEMA, 4: ROUTING_SCHEMA, 5: QUALITY_SCHEMA}
 VERSION = max(MIGRATIONS)
 APPLICATION_ID = 1128484673
 

@@ -2,4 +2,4 @@
 
 - Phase 6 CI and v0.6.0 publication are complete.
 - Verify the VS Code chat panel and live subagent transcript attribution.
-- Start Phase 7 only after approval.
+- Confirm Phase 7 matrix and publish v0.7.0. Start Phase 8 only after approval.

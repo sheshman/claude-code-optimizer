@@ -191,3 +191,49 @@ model settings](https://code.claude.com/docs/en/model-config)
 [VS Code](https://code.claude.com/docs/en/vs-code)
 
 See [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+
+## Quality checks and gates
+
+```sh
+cco quality doctor --json
+cco quality check --json
+cco quality gate --run unit --run security --json
+cco quality report --json
+cco quality compare --json
+```
+
+Run these from a Git project or use `--project PATH` for a scoped package.
+Discovery reads Git inventory and project descriptors. Native checks cover
+available source parsers, configuration syntax and staged/unstaged Git diff.
+Python is parsed without importing it. PHP, Node, Bash and PowerShell syntax
+checks use installed tools. TypeScript type checks use the discovered compiler
+or project lint script when approved. TOML and YAML coverage depends on an
+available parser. Migration files receive source checks where supported.
+Database behavior remains unverified and CCO never applies migrations.
+
+`--run CHECK` grants permission for one invocation of a discovered test,
+linter or scanner. Review project commands before approving their execution.
+Tests and lint can execute project code. Dependency audits may use network
+access. Unsupported or missing evidence is reported as `NOT VERIFIED`.
+`--baseline REPORT_ID` compares previously passing checks in the same local
+project. When a specific optimization is suspected, pass
+`--affected-feature FEATURE` for a temporary bypass recommendation.
+
+To configure a gate, use `cco quality config --scope project --policy policy.json`
+or select `--scope global`. The project policy overrides the global policy.
+For example, `{"mandatory":true,"required":["syntax","unit"],"timeout":120}`
+makes the manually invoked gate return nonzero on any confirmed failure or
+unverified required checks. Advisory mode is the default. CCO installs no
+Git or deployment hooks. Read per-check statuses in JSON in both modes.
+
+The private Analytics database stores check categories, statuses, counters,
+severity and elapsed time. Raw tool output and source are excluded.
+`cco quality report --json` exposes up to 50 scoped reports, or use `--id`
+for one report. Use `--no-record` to keep a check out of Analytics.
+`cco quality compare NAME --json` compares recorded Phase 2 pairs.
+Add `test_conditions` and `source_tree` to both benchmark metadata records to
+declare matching test conditions and source snapshots. Supply
+`tests_passed`, `tests_total`, `completed`, `regression_count`,
+`security_findings`, and `changes_correct` as measured quality evidence.
+Missing conditions make the pair non-comparable. A reduction in measured
+tokens earns a passing optimization result only with passing quality evidence.

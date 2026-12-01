@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- Added deterministic project quality checks, optional gate enforcement and
+  scoped config for syntax, tests, scans, diffs, migrations and regressions.
+- Extended offline benchmarks with quality evidence and comparison outcomes.
+- Connected project review and phase close Skills to the quality CLI.
+- Added private Analytics results with categorized counts and timings.
+
 ## 0.6.0
 
 - Add deterministic, opt-in task and model recommendations.

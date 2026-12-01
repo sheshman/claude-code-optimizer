@@ -8,7 +8,7 @@
 | 0.4.0 | Opt-in SQLite indexing, AST symbols, scoped text candidates and targeted reads |
 | 0.5.0 | Opt-in expert profiles and recorded main/subagent usage analysis |
 | 0.6.0 | Deterministic task routing and user-approved native model handoffs |
-| 0.7.0 | Quality and regression checks using the offline benchmark infrastructure |
+| 0.7.0 | Deterministic quality gates, regression checks and quality-aware offline benchmarks |
 | 0.8.0 | Local analytics dashboard |
 | 0.9.0 | Cross-platform and Claude Code integration validation |
 | 1.0.0 | Stable release, migration, security review and measured benchmarks |

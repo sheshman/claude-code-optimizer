@@ -130,3 +130,14 @@ at commit `e72c841767c949077a21f8c77d91df6b9a26013f`. The
 passed all six jobs on Windows, macOS and Linux with Python 3.9 and 3.13.
 Gitleaks and the build dependency audit reported no findings. The downloaded
 wheel and source archive matched the published SHA-256 manifest.
+
+## Phase 7, v0.7.0
+
+Quality check, gate, policy and JSON report commands discover native checks
+and require explicit execution approval for project tests and scanners.
+Migration checks inspect source only. SQLite schema 5 stores check
+categories, counts, severity, duration and offline comparison outcomes.
+Project review and phase close use the existing Skills. The Phase 5
+live fixture results lack the controlled quality metrics required by
+Phase 7 comparison. No new live benchmark was needed. VS Code panel
+and live subagent attribution remain open.

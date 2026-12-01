@@ -25,8 +25,9 @@ from cco_index import cli as index_cli
 from cco_agents import cli as agents_cli
 
 from cco_routing import cli as routing_cli
+from cco_quality import cli as quality_cli
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 ROOT = Path(__file__).resolve().parent / "cco_assets"
 START = "<!-- cco:start -->"
 END = "<!-- cco:end -->"
@@ -439,6 +440,7 @@ def main():
     index_cli.add_commands(sub)
     agents_cli.add_commands(sub)
     routing_cli.add_commands(sub)
+    quality_cli.add_commands(sub)
     args = parser.parse_args()
     try:
         if args.command == "version":
@@ -452,6 +454,9 @@ def main():
             if state is None:
                 raise ValueError("Project memory missing. Run cco init.")
             print(state.decode("utf-8"), end="")
+        elif args.command == "quality":
+            import sys
+            raise SystemExit(quality_cli.run(args,sys.modules[__name__]))
         elif args.command == "routing":
             import sys
             raise SystemExit(routing_cli.run(args,sys.modules[__name__]))

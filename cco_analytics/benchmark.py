@@ -10,13 +10,15 @@ from .store import TOKEN_FIELDS, transaction
 
 MATCHED = ("task","model","claude_version","commit","initial_context","thinking","cache","environment")
 CONFIG = ("cco_version","cco_configuration")
-QUALITY = ("tests_passed","tests_total","completed","regression","security_findings")
+QUALITY = ("tests_passed","tests_total","completed","regression","security_findings",
+           "regression_count","changes_correct")
+QUALITY_CONDITIONS = ("test_conditions", "source_tree")
 
 
 def record(db, name, mode, session, metadata):
     if not identifier(name):
         raise ValueError("Benchmark name must be a short identifier")
-    if not isinstance(metadata,dict) or set(metadata)-set((*MATCHED,*CONFIG,*QUALITY,"synthetic","duration_seconds")):
+    if not isinstance(metadata,dict) or set(metadata)-set((*MATCHED,*CONFIG,*QUALITY,*QUALITY_CONDITIONS,"synthetic","duration_seconds")):
         raise ValueError("Unknown benchmark metadata fields")
     if not all(field in metadata for field in (*MATCHED,*CONFIG)) or type(metadata.get("synthetic")) is not bool:
         raise ValueError("Benchmark requires controlled conditions, CCO configuration and a synthetic flag")
@@ -40,6 +42,11 @@ def record(db, name, mode, session, metadata):
         key = bytes.fromhex(db.execute("SELECT value FROM metadata WHERE key='fingerprint_key'").fetchone()[0])
         conditions = {field:metadata[field] if field in ("model","claude_version","commit")
                       else fingerprint(key,metadata[field]) for field in MATCHED}
+        for field in QUALITY_CONDITIONS:
+            if field in metadata:
+                if metadata[field] in (None, ""):
+                    raise ValueError("Quality benchmark conditions must be set explicitly")
+                conditions[field] = fingerprint(key, metadata[field])
         conditions["observed_models"] = sorted(evidence)
         configuration = {"cco_version":metadata["cco_version"],
                          "cco_configuration":fingerprint(key,metadata["cco_configuration"])}
@@ -49,7 +56,7 @@ def record(db, name, mode, session, metadata):
         metrics["session_duration_seconds"] = source["duration_seconds"]
         for field in QUALITY:
             value = metadata.get(field)
-            if value is not None and (type(value) is not bool if field in ("completed","regression") else number(value) is None):
+            if value is not None and (type(value) is not bool if field in ("completed","regression","changes_correct") else number(value) is None):
                 raise ValueError(f"Invalid benchmark metric {field}")
             metrics[field] = value
         passed,total = metrics["tests_passed"],metrics["tests_total"]
@@ -88,7 +95,8 @@ def compare(db, name, baseline=None, optimized=None):
     if len(a)!=1 or len(b)!=1:
         raise ValueError("Choose exactly one baseline and optimized run using their IDs")
     first, second = a[0],b[0]
-    mismatch = [name for name,value in first["conditions"].items() if second["conditions"].get(name)!=value]
+    mismatch = [field for field in sorted(first["conditions"].keys() | second["conditions"].keys())
+                if first["conditions"].get(field) != second["conditions"].get(field)]
     if first["synthetic"]!=second["synthetic"]:
         mismatch.append("synthetic")
     if first["session"]==second["session"]:
@@ -111,3 +119,70 @@ def compare(db, name, baseline=None, optimized=None):
     return {"comparable":True,"synthetic":bool(first["synthetic"]),"baseline":first["id"],
             "optimized":second["id"],"deltas_optimized_minus_baseline":delta,
             "absolute_metrics":{"baseline":first["metrics"],"optimized":second["metrics"]}}
+
+
+def assess_quality(result):
+    if not result["comparable"]:
+        return "NOT COMPARABLE"
+    metrics = result["absolute_metrics"]
+    baseline, optimized = metrics["baseline"], metrics["optimized"]
+    if (optimized.get("completed") is False or optimized.get("changes_correct") is False
+        or optimized.get("regression") is True):
+        return "FAIL"
+    for field in ("regression_count", "security_findings"):
+        after = optimized.get(field)
+        before = baseline.get(field)
+        if after is not None and (after > (0 if field == "regression_count" else (before or 0))):
+            return "FAIL"
+    for field in ("test_pass_rate", "tests_total"):
+        before, after = baseline.get(field), optimized.get(field)
+        if before is not None and after is not None and after < before:
+            return "FAIL"
+    required = ("completed", "changes_correct", "test_pass_rate", "tests_total",
+                "regression_count", "security_findings")
+    if any(sample.get(field) is None for sample in (baseline, optimized) for field in required):
+        return "NOT VERIFIED"
+    return "PASS"
+
+
+def compare_quality(db, name, baseline=None, optimized=None):
+    result = compare(db, name, baseline, optimized)
+    rows = {row["id"]: row for row in report(db, name)}
+    if result["comparable"]:
+        missing = [field for field in QUALITY_CONDITIONS
+                   if any(field not in rows[result[mode]]["conditions"] for mode in ("baseline", "optimized"))]
+        if missing:
+            result.update(comparable=False, mismatched_conditions=missing)
+    result["quality_status"] = assess_quality(result)
+    if result["comparable"]:
+        for sample in result["absolute_metrics"].values():
+            sample["total_tokens"] = (
+                sum(sample[field] for field in TOKEN_FIELDS)
+                if sample["requests"] and all(sample["coverage"][field] == sample["requests"]
+                                             for field in TOKEN_FIELDS) else None
+            )
+        before, after = (result["absolute_metrics"][mode]["total_tokens"] for mode in ("baseline", "optimized"))
+        if before is not None and after is not None:
+            result["deltas_optimized_minus_baseline"]["total_tokens"] = after - before
+    delta = result.get("deltas_optimized_minus_baseline", {}).get("total_tokens")
+    result["optimization_status"] = result["quality_status"]
+    if result["quality_status"] == "PASS":
+        result["optimization_status"] = ("NOT VERIFIED" if delta is None
+                                         else "PASS" if delta < 0 else "NO TOKEN REDUCTION")
+    with transaction(db):
+        db.execute("""INSERT INTO quality_comparisons(baseline,optimized,outcome) VALUES(?,?,?)
+                   ON CONFLICT(baseline,optimized) DO UPDATE SET outcome=excluded.outcome""",
+                   (result["baseline"], result["optimized"], result["optimization_status"]))
+    return result
+
+
+def historical_quality():
+    """Previously published Phase 5 observations with limited quality evidence."""
+    return {"source": "phase-5-live-fixtures", "comparable": False, "quality_status": "NOT VERIFIED",
+            "reason": "complete-quality-metrics-and-condition-records-unavailable",
+            "observations": [
+                {"feature": "filtering", "baseline_reported_tokens": 13607, "optimized_reported_tokens": 12246,
+                 "same_fixture_answer": True},
+                {"feature": "agents", "baseline_reported_tokens": 12125, "optimized_reported_tokens": 16527,
+                 "baseline_seconds": 3.736, "optimized_seconds": 8.566, "same_fixture_answer": True},
+            ]}

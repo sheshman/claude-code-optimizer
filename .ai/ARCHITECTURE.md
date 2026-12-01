@@ -24,3 +24,9 @@ Current code is retrieved from disk. Phase 2 stores measured operation totals.
 The cco_routing package computes deterministic recommendations over explicit
 task fields, local feature inventory and optional imported session history.
 Manual native model handoffs require both profile opt-in and exact approval.
+
+
+The cco_quality package discovers project checks from Git inventory and
+trusted local tool availability. Project-code execution and tool scans need
+per-invocation approval. Schema 5 records categorical quality checks and
+benchmark outcomes. Scoped JSON reports are available for future consumers.
