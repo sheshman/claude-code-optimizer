@@ -1,5 +1,5 @@
 # Tasks
 
-- Publish the initial public GitHub release with an authorized maintainer account.
-- Verify Windows and Linux CI and check the VS Code chat panel.
-- Start token analytics only after phase 2 approval.
+- Confirm the v0.1.1 matrix, publish package assets and record the release.
+- Renew the Claude sign-in and verify live Skill execution and the VS Code panel.
+- Start local token analytics only after phase 2 approval.

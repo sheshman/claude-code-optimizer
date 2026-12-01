@@ -5,6 +5,8 @@
 CCO is a local, dependency-free Python tool that adds concise Claude Code
 instructions, manually invoked Skills and persistent project memory.
 
+[GitHub repository](https://github.com/sheshman/claude-code-optimizer)
+
 ## Install
 
 Requires Python 3.9 or newer. From a source checkout:
@@ -65,7 +67,7 @@ material. Keep them private and use snapshots from trusted sources.
 
 CCO itself sends no data and collects no telemetry. File size is an
 inventory metric. Token, cache and subagent usage and benchmark comparisons
-are unavailable in v0.1.0. Claude's subscription quota is a service-side
+are unavailable in v0.1.x. Claude's subscription quota is a service-side
 measure and cannot be inferred from local file sizes or local token totals.
 
 [Skills](https://code.claude.com/docs/en/skills) ·
