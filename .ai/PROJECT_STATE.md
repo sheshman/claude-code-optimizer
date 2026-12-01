@@ -63,8 +63,18 @@ again. See the [Phase 3 tag CI](https://github.com/sheshman/claude-code-optimize
 
 ## Phase 4, v0.4.0
 
+Published [v0.4.0](https://github.com/sheshman/claude-code-optimizer/releases/tag/v0.4.0)
+from 073614fb0c3d2f0534354ddfd153949db21703e2 after its
+[CI matrix](https://github.com/sheshman/claude-code-optimizer/actions/runs/46618914018)
+passed 6/6. The clean wheel/sdist install checks and 48 local tests passed.
+Gitleaks had no findings. Build dependency audit passed with PDM Backend.
+
 Implemented the opt-in code index, structural Python queries, labeled
 multilingual candidates, guarded incremental refresh, targeted reads and
 offline comparisons. Validated through 100,000 synthetic files and a
-CPython standard library subset. Live Skill and VS Code tests, as well as
+CPython standard library subset. On an Apple M4 with 16 GiB RAM, the
+100,000-file fixture took 38.650 s to build, 7.558 s for a one-file update
+and 0.72 ms for an exact search. The index occupied 41.73 MiB.
+Seven offline task fixtures matched all expected files in both workflows.
+Live Skill and VS Code tests, as well as
 actual API token measurements, are still pending. Phase 5 requires approval.
