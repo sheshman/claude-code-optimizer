@@ -32,7 +32,7 @@ SCHEMA = (
     """CREATE INDEX event_project ON events(project,stamp)""",
     """CREATE VIEW observations AS
         SELECT * FROM (SELECT events.*, row_number() OVER (
-            PARTITION BY session,kind,identity ORDER BY source,offset) AS rank FROM events)
+            PARTITION BY session,kind,identity ORDER BY source,CAST(offset AS INTEGER),offset) AS rank FROM events)
         WHERE rank=1""",
     """CREATE VIEW requests AS WITH aliases AS (
         SELECT message,min(request) AS request

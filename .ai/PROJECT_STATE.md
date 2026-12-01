@@ -20,7 +20,7 @@
 Implemented local JSONL collection, per-request SQLite token accounting,
 context signals, anonymized export, analytics snapshots and offline benchmark
 comparison. Independent accounting matched all four token categories from
-526 requests across six real transcripts. The original transcript hashes
+real transcript requests. The original transcript hashes
 were unchanged. Subagent accounting was verified with synthetic records.
 
 Phase 1 live Skill invocation and VS Code panel verification are still
