@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Add deterministic, opt-in task and model recommendations.
+- Add Quality First, Adaptive, Economy and Custom profiles with protected
+  task gates and explicit manual model handoffs.
+- Add routing decision analytics and offline benchmark comparisons.
+
 ## 0.5.0
 
 - Add eight opt-in Claude Code specialist profiles with scoped ownership.

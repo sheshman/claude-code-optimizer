@@ -59,8 +59,8 @@ def add_commands(sub):
             command.add_argument("--record",help="Store synthetic comparisons in the Phase 2 benchmark database under this prefix")
 
 
-def project_id():
-    cwd = Path.cwd().resolve()
+def project_id(project_root=None):
+    cwd = (project_root or Path.cwd()).resolve()
     root = next((entry for entry in (cwd,*cwd.parents) if (entry/".git").exists()),cwd)
     return hashlib.sha256(os.fsencode(root)).hexdigest()
 
@@ -82,9 +82,9 @@ def validate(values):
     return values
 
 
-def settings(home, check, project=True):
+def settings(home, check, project=True, *, project_root=None):
     current = dict(SETTINGS)
-    for name in config_names(project_id())[:2 if project else 1]:
+    for name in config_names(project_id(project_root))[:2 if project else 1]:
         path = check(home,name)
         if path.exists():
             if not path.is_file() or path.stat().st_size>16384:

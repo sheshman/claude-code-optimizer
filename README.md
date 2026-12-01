@@ -147,6 +147,41 @@ measure available transcripts. Output counters in live-streamed records can
 be placeholders. Claude reports whole-tree usage in `modelUsage`. Reports cannot establish quality gains,
 subscription limits or universal token savings.
 
+## Optional task routing
+
+```sh
+cco routing enable
+cco routing config --profile adaptive --model-approval on
+cco routing explain --kind documentation --risk low --complexity simple --scope file --read-only
+cco routing recommend --kind documentation --risk low --complexity simple --scope file --read-only --approve-model sonnet
+```
+
+Routing starts off. When enabled, Quality First remains the default and
+keeps the current model and effort. Adaptive and Economy suggest models
+only for explicitly scoped, low-risk read-only tasks. Custom accepts a
+local JSON mapping from task kind to a `method` and/or `model`, for example
+`{"planning":{"method":"targeted-read","model":"opusplan"}}`. Native
+OpusPlan uses Opus during Plan Mode and Sonnet during execution. Model
+approval must be enabled and match the proposed alias. CCO prints a
+manual `claude --model` handoff and makes no API calls or settings changes.
+Architecture, security, debugging, database work, code review and
+underspecified tasks retain the current model.
+
+Settings apply per project. Use `--scope global` for global defaults on
+`enable`, `disable` and `config`. Project overrides stay in CCO's private
+settings. Use `--project PATH` to select a project. A recommendation can
+include current memory, scoped source reads, an available code index,
+reversible output filtering or one explicitly requested specialist.
+`--session ID` reads already-imported history. Runtime tool selection
+and verification remain in the user's control.
+
+`recommend` records categorical metadata in the local analytics database.
+`explain` recomputes the same decision without writing it. `stats` reports
+local decisions across projects. `benchmark [--record PREFIX]` runs
+offline policy comparisons in the existing benchmark engine. Phase 5
+fixtures inform the reasoning, with no projected savings. [Native Claude
+model settings](https://code.claude.com/docs/en/model-config)
+
 [Skills](https://code.claude.com/docs/en/skills) ·
 [Memory](https://code.claude.com/docs/en/memory) ·
 [Settings](https://code.claude.com/docs/en/settings) ·

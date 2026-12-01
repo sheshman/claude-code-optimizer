@@ -20,3 +20,7 @@ for synthetic output comparisons.
 The cco_index package stores per-project SQLite metadata independently of
 analytics. Queries validate content hashes before presenting candidate ranges.
 Current code is retrieved from disk. Phase 2 stores measured operation totals.
+
+The cco_routing package computes deterministic recommendations over explicit
+task fields, local feature inventory and optional imported session history.
+Manual native model handoffs require both profile opt-in and exact approval.

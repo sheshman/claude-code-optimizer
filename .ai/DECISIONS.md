@@ -21,3 +21,5 @@
   without relying on the affected setuptools build version.
 - Install only explicitly selected native specialist profiles. Preserve Claude
   settings and use a review-only input tool list without nested delegation.
+- Keep routing off by default. Return read-only explanations and approved
+  native CLI arguments without launching Claude or changing its settings.

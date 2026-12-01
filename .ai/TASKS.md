@@ -1,5 +1,5 @@
 # Tasks
 
-- Phase 5 CI and v0.5.0 publication are complete.
-- Verify the VS Code chat panel when direct access is available.
-- Start model routing only after Phase 6 approval.
+- Verify Phase 6 CI and publish v0.6.0 packages.
+- Verify the VS Code chat panel and live subagent transcript attribution.
+- Start Phase 7 only after approval.

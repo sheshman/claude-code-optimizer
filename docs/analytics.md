@@ -15,7 +15,7 @@ reported as missing and their existing observations remain available.
 
 SQLite records migrations in `schema_migrations`. Version 1 introduced the
 analytics tables, version 2 adds filter metrics and version 3 adds index
-operation metrics. The
+operation metrics. Version 4 adds categorical routing decisions. The
 `import_sources` table contains checkpoints and source health, `events`
 contains normalized observations, and `benchmark_runs` stores immutable
 summary snapshots. Views expose deduplicated observations, requests, projects

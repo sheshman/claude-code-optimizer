@@ -107,4 +107,19 @@ verified scoped token attribution and duplicate read reporting. No general
 savings or quality claim is made.
 
 Rechecked the v0.3.0 and v0.4.0 releases, their full tag CI and Phase 3's
-preservation checks. Phase 6 requires approval.
+preservation checks. See the Phase 6 routing work below.
+
+## Phase 6, v0.6.0
+
+Implemented deterministic, opt-in task recommendations, four profiles,
+scope overrides, protected-task gates and explicit native model handoffs.
+Analytics records only categorical decisions. Benchmark pairs run locally
+without invoking Claude. Phase 5 fixture observations inform agent
+selection without projecting token savings.
+
+All 55 prior tests and 10 routing tests passed locally. One native CLI
+smoke request validated the Quality First flow on Claude Opus 5.5 with
+no model override. It recorded 3,184 tokens across input and output
+categories. This was a smoke check, not a savings benchmark. VS Code
+panel verification and separate live subagent transcript attribution
+remain open. Phase 7 requires approval.
