@@ -81,6 +81,12 @@ actual API token measurements, are still pending. See the Phase 5 live validatio
 
 ## Phase 5, v0.5.0
 
+Published [v0.5.0](https://github.com/sheshman/claude-code-optimizer/releases/tag/v0.5.0)
+from 7af07ae67709a4bebe8f4bdddde8c358ae0931d2 after
+[CI passed 6/6](https://github.com/sheshman/claude-code-optimizer/actions/runs/46622947807).
+All 55 local tests passed. Wheel and source installs, Gitleaks, and the
+build dependency audit passed. The release includes a SHA-256 manifest.
+
 Added eight opt-in review profiles, scoped ownership and recorded agent
 usage. Profiles inherit the session model and have a read-only tool list
 without nested delegation. CCO installs no automatic routing.
