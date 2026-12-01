@@ -12,7 +12,7 @@ from cco_index import query, store
 
 def measure(size):
     with tempfile.TemporaryDirectory() as folder:
-        base = Path(folder)
+        base = Path(folder).resolve()
         root = base/"fixture"
         root.mkdir()
         path = base/"index.sqlite3"

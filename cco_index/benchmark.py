@@ -105,10 +105,10 @@ def run(args):
     if prefix and (not identifier(prefix) or len(prefix)>70):
         raise ValueError("Use a short benchmark recording prefix")
     with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder)/"project"
+        root = Path(folder).resolve()/"project"
         root.mkdir()
         fixture(root)
-        with store.connect(Path(folder)/"index.sqlite3",root,create=True) as db:
+        with store.connect(Path(folder).resolve()/"index.sqlite3",root,create=True) as db:
             t0 = time.perf_counter_ns()
             store.update(db,root)
             build = time.perf_counter_ns()-t0
@@ -120,7 +120,7 @@ def run(args):
                     store.update(db,root)
                 reports.append(pair(db,root,case))
             db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        size = (Path(folder)/"index.sqlite3").stat().st_size
+        size = (Path(folder).resolve()/"index.sqlite3").stat().st_size
     if prefix:
         with analytics.connect(args.database or analytics.database_path(args.config_dir)) as db:
             session = secrets.token_hex(8)
