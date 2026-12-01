@@ -40,7 +40,7 @@ def run(args,api):
             raise ValueError("--limit must be from 1 to 250")
         with reporting.open_existing(args) as db:
             project = project_filter(args.project)
-            data = (reporting.totals(db,project,args.session) if action=="stats"
+            data = ({"tokens":reporting.totals(db,project,args.session),"coverage_note":reporting.COVERAGE} if action=="stats"
                     else reporting.audit(db,project,args.session,args.limit))
         print_output(data,args.json)
         return 0

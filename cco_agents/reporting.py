@@ -1,6 +1,9 @@
 """Local coverage and agent costs from already-collected Phase 2 data."""
 from cco_analytics import reporting, store
 
+COVERAGE = ("Only imported request observations are included. Streamed assistant "
+            "output counters can be placeholders. Exact whole-tree usage needs native modelUsage.")
+
 
 def scope_filters(project,session):
     where,params = reporting.filters(session=session)
@@ -45,7 +48,8 @@ def audit(db, project=None, session=None, limit=25):
     return {"tokens":totals(db,project,session),"tool_activity":[dict(row) for row in calls],
             "subjects_read_across_session_boundaries":repeated,
             "observed_subagent_sessions":[dict(row) for row in rows],
-            "note":"Token counters come from imported requests. Context cost and task quality need controlled paired runs; duplicate reads can be necessary."}
+            "coverage_note":COVERAGE,
+            "note":"Context cost and task quality need controlled paired runs. Duplicate reads can be necessary."}
 
 
 def open_existing(args):

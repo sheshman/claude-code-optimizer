@@ -143,7 +143,8 @@ Run `cco collect`, then `cco agents stats` or `cco agents audit` to see
 recorded main and subagent token categories, tool use and cross-session
 read overlap. `cco agents doctor` checks ownership and recovery state.
 Plain `cco agents` retains the previous subagent-session report. Reports
-measure available transcripts. They cannot establish quality gains,
+measure available transcripts. Output counters in live-streamed records can
+be placeholders. Claude reports whole-tree usage in `modelUsage`. Reports cannot establish quality gains,
 subscription limits or universal token savings.
 
 [Skills](https://code.claude.com/docs/en/skills) ·
